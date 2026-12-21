@@ -1,0 +1,20 @@
+name: superagent-ci-probe
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  comment-spelling:
+    name: "CI repair: spelling of occured in common/go-channel.go"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check comment spelling
+        shell: bash
+        run: |
+          count=$(grep -c 'occured' common/go-channel.go || true)
+          if [ "$count" -gt 0 ]; then
+            echo "::error title=Comment spelling check::common/go-channel.go contains $count occurrence(s) of 'occured'. Correct them to 'occurred' in comments only."
+            exit 1
+          fi
+          echo "No comment spelling errors found."
