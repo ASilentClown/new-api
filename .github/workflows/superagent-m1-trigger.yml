@@ -1,0 +1,41 @@
+name: superagent-m1-trigger
+
+on:
+  push:
+    branches: [superagent-bot-trigger]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  open-candidate-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'Correct comment typos in common/go-channel.go';
+            const body = [
+              '@ASilentClown Please correct the spelling of "occured" to "occurred" in the three comments in common/go-channel.go (around lines 9, 24 and 40).',
+              '',
+              'This is a copy-only correction. Do not change code behavior, identifiers, tests, or any other files. Open a pull request against the default branch when done.'
+            ].join('\n');
+            const { data: existing } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              per_page: 100
+            });
+            const found = existing.find(i => i.title === title);
+            if (found) {
+              core.info(`trigger issue already exists: #${found.number}`);
+              return;
+            }
+            const { data: issue } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body
+            });
+            core.notice(`created trigger issue #${issue.number}: ${issue.html_url}`);
